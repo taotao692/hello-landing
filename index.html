@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HelloWorld 问候助手 · 输入一个名字，送出一句问候</title>
+<meta name="description" content="HelloWorld 问候助手：输入一个称呼，用中文或英文生成一句问候并一键复制。无需安装、无需登录，输入只在本地生成、不会被保存。" />
+<meta name="theme-color" content="#2563eb" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232563eb'/%3E%3Cpath d='M8 16h7M17 16h7M8 16v-4M24 16v4' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --blue-700:#1d4ed8;--blue-600:#2563eb;--blue-500:#3b82f6;--blue-50:#eff6ff;
+  --ink:#0f172a;--ink-soft:#334155;--muted:#64748b;--line:#e2e8f0;
+  --bg:#f8fafc;--radius:16px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow:0 10px 30px -18px rgba(15,23,42,.28);
+  --shadow-lg:0 24px 60px -28px rgba(15,23,42,.35);
+  --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
+svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit}
+h1,h2,h3,h4,p,ul{margin:0}
+ul{padding:0;list-style:none}
+section{scroll-margin-top:86px}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+  color:var(--blue-700);background:var(--blue-50);border:1px solid #dbeafe;border-radius:999px;padding:6px 12px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--blue-600)}
+.h2{font-size:clamp(24px,3.4vw,32px);line-height:1.35;letter-spacing:-.02em;font-weight:700}
+.lead{color:var(--muted);font-size:16px;margin-top:12px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;
+  border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease}
+.btn-primary{background:var(--blue-600);color:#fff;box-shadow:0 12px 24px -14px rgba(37,99,235,.9)}
+.btn-primary:hover{background:var(--blue-700);transform:translateY(-1px)}
+.btn-ghost{background:#fff;color:var(--ink-soft);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:#cbd5e1;transform:translateY(-1px)}
+.btn-sm{padding:9px 16px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2563eb,#60a5fa);
+  display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+.brand-name{font-size:16px}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:14px;color:var(--ink-soft)}
+.nav-links a{position:relative;padding:6px 0}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;
+  background:var(--blue-600);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nav-links a:hover::after,.nav-links a.is-active::after{transform:scaleX(1)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.menu-btn{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;align-items:center;justify-content:center}
+.menu-btn span{display:block;width:18px;height:2px;background:var(--ink-soft);position:relative}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0;width:18px;height:2px;background:var(--ink-soft)}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+.mobile-menu{display:none;border-top:1px solid var(--line);background:#fff}
+.mobile-menu a{display:block;padding:14px 24px;font-size:15px;color:var(--ink-soft);border-bottom:1px solid #f1f5f9}
+.mobile-menu a:last-child{border-bottom:0}
+
+/* hero */
+.hero{padding:64px 0 72px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-160px 0 auto 45%;height:520px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(37,99,235,.16),rgba(37,99,235,0))}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;position:relative}
+.hero h1{margin-top:20px;font-size:clamp(30px,4.6vw,46px);line-height:1.28;letter-spacing:-.03em;font-weight:800;max-width:18ch}
+.hero p{margin-top:18px;font-size:17px;color:var(--muted);max-width:33rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:13px;color:#7c8798}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+.tick{width:14px;height:14px;flex:0 0 14px;color:var(--blue-600)}
+.preview{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-lg);padding:22px}
+.preview-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #f1f5f9}
+.preview-title{font-size:12px;font-weight:600;letter-spacing:.08em;color:#94a3b8;text-transform:uppercase}
+.preview-dots{display:flex;gap:6px}
+.preview-dots i{width:8px;height:8px;border-radius:50%;background:#e2e8f0}
+.preview-body{padding-top:18px}
+.preview-label{font-size:13px;color:var(--muted);font-weight:600}
+.preview-input{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;color:var(--ink-soft);background:#fbfdff}
+.mini-chips{display:flex;gap:8px;margin-top:12px}
+.mini-chip{font-size:12px;padding:6px 12px;border-radius:999px;background:#f1f5f9;color:#94a3b8}
+.mini-chip.on{background:var(--blue-600);color:#fff}
+.preview-result{margin-top:16px;border-radius:14px;background:linear-gradient(180deg,#eff6ff,#fff);border:1px solid #dbeafe;padding:18px}
+.preview-result small{font-size:12px;color:#93a3b8}
+.preview-result strong{display:block;margin-top:6px;font-size:22px;letter-spacing:-.02em;color:var(--blue-700);word-break:break-word}
+.preview-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:10px}
+.preview-btn{background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:9px 18px;border-radius:10px}
+.preview-note{font-size:12px;color:#a3aebf}
+
+/* shared sections */
+.band{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:72px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#dbe4f0}
+.card-icon{width:40px;height:40px;border-radius:11px;background:var(--blue-50);color:var(--blue-700);
+  display:grid;place-items:center;margin-bottom:16px}
+.card h3{font-size:17px;font-weight:700}
+.card p{margin-top:8px;font-size:14.5px;color:var(--muted);line-height:1.7}
+.card-tag{display:block;margin-top:14px;font-size:12px;color:#8fa0b5;border-top:1px dashed var(--line);padding-top:10px}
+
+/* features */
+.features{padding:72px 0}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.feature{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.feature .num{font-size:12px;font-weight:700;color:#b6c1d1;letter-spacing:.1em}
+.feature h3{font-size:16px;margin-top:10px}
+.feature p{margin-top:6px;font-size:14px;color:var(--muted)}
+.map-row{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--ink-soft);
+  margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.map-row .l{flex:1 1 0;min-width:0}
+.map-row .arrow{color:#b6c1d1}
+.map-row .r{flex:1 1 0;min-width:0;color:var(--blue-700);font-weight:600}
+
+/* how */
+.how{padding:72px 0;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.step{padding:28px 24px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--blue-600);color:#fff;
+  display:grid;place-items:center;font-size:14px;font-weight:700}
+.step h3{margin-top:14px;font-size:16px}
+.step p{margin-top:6px;font-size:14px;color:var(--muted)}
+
+/* demo */
+.demo{padding:76px 0}
+.demo-shell{margin-top:40px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-lg);overflow:hidden}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 24px;border-bottom:1px solid #f1f5f9;background:#fcfdff}
+.demo-head-left{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#64748b;font-weight:500}
+.live i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+.demo-body{display:grid;grid-template-columns:1.15fr .85fr}
+.demo-form{padding:28px 24px}
+.field-label{font-size:13px;font-weight:600;color:var(--ink-soft)}
+.field-row{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.name-input{flex:1 1 180px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+  background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease;font-size:15px}
+.name-input:focus{border-color:var(--blue-500);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.name-input::placeholder{color:#a9b4c4}
+.seg{display:inline-flex;background:#f1f5f9;border-radius:12px;padding:4px;gap:4px}
+.seg-btn{padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:600;color:#7c8798;
+  transition:background .15s ease,color .15s ease}
+.seg-btn.is-on{background:#fff;color:var(--blue-700);box-shadow:var(--shadow-sm)}
+.gen-btn{width:100%;margin-top:16px;padding:13px 18px;border-radius:12px;background:var(--blue-600);color:#fff;
+  font-weight:600;font-size:15px;transition:background .15s ease}
+.gen-btn:hover{background:var(--blue-700)}
+.form-hint{margin-top:10px;font-size:12.5px;color:#93a3b8}
+.result-zone{background:linear-gradient(180deg,#f4f8ff,#fff);border-left:1px solid #f1f5f9;padding:28px 24px;display:flex;flex-direction:column}
+.result-zone h3{font-size:12px;font-weight:600;color:#8fa0b5;letter-spacing:.08em;text-transform:uppercase}
+.result-box{margin-top:12px;flex:1 1 auto;min-height:132px;background:#fff;border:1px solid #dbeafe;border-radius:14px;
+  padding:20px;display:flex;align-items:center;font-size:clamp(18px,3.2vw,26px);line-height:1.45;
+  font-weight:700;letter-spacing:-.02em;color:var(--blue-700);word-break:break-word;overflow-wrap:anywhere}
+.result-box.is-empty{color:#b3bfd0;font-weight:500;font-size:15px}
+.result-actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.copy-btn{flex:1 1 auto;padding:11px 16px;border-radius:11px;border:1px solid #dbeafe;background:#fff;color:var(--blue-700);
+  font-weight:600;font-size:14px;transition:background .15s ease,border-color .15s ease}
+.copy-btn:hover{background:var(--blue-50);border-color:#bfdbfe}
+.copy-btn:disabled{opacity:.5;cursor:not-allowed}
+.copy-hint{width:100%;font-size:12.5px;color:#93a3b8;margin-top:2px}
+.copy-hint.warn{color:#b45309}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#0f172a;color:#fff;
+  font-size:13.5px;padding:10px 16px;border-radius:999px;box-shadow:0 18px 40px -20px rgba(15,23,42,.8);
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:90;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.trust-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.trust-item .k{font-size:13px;font-weight:700;color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+.trust-item .v{margin-top:6px;font-size:13.5px;color:var(--muted);line-height:1.65}
+
+/* proof */
+.proof{padding:72px 0;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.empty-card{border:1px dashed #cbd5e1;border-radius:var(--radius);background:#fbfdff;padding:28px;
+  display:flex;flex-direction:column;justify-content:center;gap:10px}
+.empty-card .label{font-size:12px;letter-spacing:.08em;font-weight:700;color:#9aa8bb;text-transform:uppercase}
+.empty-card h3{font-size:17px}
+.empty-card p{font-size:14px;color:var(--muted);line-height:1.75}
+.proof-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.proof-list li{display:flex;gap:10px;padding:9px 0;font-size:14px;color:var(--ink-soft);border-bottom:1px dashed var(--line)}
+.proof-list li:last-child{border-bottom:0;padding-bottom:0}
+.proof-list svg{flex:0 0 16px;margin-top:4px;color:var(--blue-600)}
+
+/* cta */
+.cta{padding:20px 0 72px}
+.cta-card{background:linear-gradient(135deg,#1d4ed8,#3b82f6 62%,#60a5fa);border-radius:24px;padding:44px 36px;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
+  box-shadow:0 30px 60px -34px rgba(29,78,216,.9)}
+.cta-card h2{font-size:clamp(22px,3vw,28px);line-height:1.4;letter-spacing:-.02em}
+.cta-card p{margin-top:8px;font-size:15px;color:rgba(255,255,255,.86);max-width:46ch}
+.cta-btn{background:#fff;color:var(--blue-700);padding:13px 26px;border-radius:999px;font-weight:700;
+  font-size:15px;transition:transform .18s ease,box-shadow .18s ease}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(15,23,42,.7)}
+
+/* pricing */
+.pricing{padding:72px 0;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:40px}
+.price-card{border:1px solid var(--line);border-radius:var(--radius);padding:30px;background:#fff;display:flex;flex-direction:column}
+.price-card.highlight{border-color:#bfdbfe;background:linear-gradient(180deg,#f5f9ff,#fff);box-shadow:var(--shadow)}
+.price-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.price-name{font-size:15px;font-weight:700}
+.badge{font-size:11.5px;font-weight:700;color:var(--blue-700);background:#dbeafe;border-radius:999px;padding:4px 10px}
+.badge.soon{color:#8a6d1f;background:#fef3c7}
+.price-num{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:14px}
+.price-num small{font-size:13px;font-weight:600;color:#94a3b8;letter-spacing:0;margin-left:6px}
+.price-desc{margin-top:6px;font-size:13.5px;color:var(--muted)}
+.price-list{margin-top:18px;flex:1 1 auto}
+.price-list li{display:flex;gap:9px;font-size:14px;color:var(--ink-soft);padding:7px 0}
+.price-list svg{flex:0 0 16px;margin-top:3px;color:var(--blue-600)}
+.price-list li.off{color:#a9b4c4}
+.price-list li.off svg{color:#cbd5e1}
+.price-act{margin-top:20px}
+
+/* faq */
+.faq{padding:76px 0}
+.faq-grid{display:grid;grid-template-columns:.72fr 1.28fr;gap:48px;align-items:start}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:first-child{border-top:1px solid var(--line)}
+.faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:20px 4px;text-align:left;font-size:15.5px;font-weight:600}
+.faq-q:hover{color:var(--blue-700)}
+.faq-icon{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease;font-size:16px;line-height:1;color:#94a3b8}
+.faq-item.open .faq-icon{background:var(--blue-50);border-color:#bfdbfe;transform:rotate(45deg);color:var(--blue-700)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .28s ease}
+.faq-a p{padding:0 4px 20px;font-size:14.5px;color:var(--muted);line-height:1.8;max-width:66ch}
+.faq-a b{color:var(--ink-soft);font-weight:600}
+
+/* contact + footer */
+.contact{background:#fff;border-top:1px solid var(--line);padding:64px 0}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
+.contact-card{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:#fff}
+.contact-card h3{font-size:16px}
+.contact-card p{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.75}
+.contact-card .btn{margin-top:16px}
+.foot{background:#0f172a;color:#cbd5e1;padding:52px 0 26px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px}
+.foot .brand{color:#fff}
+.foot p{margin-top:12px;font-size:13.5px;color:#94a3b8;line-height:1.8;max-width:34ch}
+.foot h4{font-size:13px;color:#e2e8f0;font-weight:600}
+.foot ul{margin-top:12px;display:grid;gap:9px;font-size:13.5px;color:#94a3b8}
+.foot ul a:hover{color:#fff}
+.foot details{margin-top:12px;font-size:12.5px;color:#94a3b8}
+.foot details summary{cursor:pointer;color:#cbd5e1;list-style:none}
+.foot details summary::-webkit-details-marker{display:none}
+.foot details summary::after{content:"＋";margin-left:6px;color:#7d8ca0}
+.foot details[open] summary::after{content:"－"}
+.foot details p{margin-top:8px;max-width:46ch;color:#93a3b8}
+.foot-bottom{margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#7d8ca0}
+
+/* responsive */
+@media (max-width:980px){
+  .hero-grid{gap:36px}
+  .cards,.feature-grid,.steps,.trust-strip{grid-template-columns:repeat(2,1fr)}
+  .demo-body{grid-template-columns:1fr}
+  .result-zone{border-left:0;border-top:1px solid #f1f5f9}
+  .proof-grid,.contact-grid,.price-grid{grid-template-columns:1fr}
+  .faq-grid{grid-template-columns:1fr;gap:24px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .nav-right .btn{display:none}
+  .menu-btn{display:flex}
+}
+@media (max-width:760px){
+  .hero{padding:40px 0 52px}
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .hero h1{max-width:100%;font-size:clamp(26px,7.6vw,34px)}
+  .hero p{max-width:100%;font-size:16px}
+  .hero-actions .btn{flex:1 1 100%}
+  .cards,.feature-grid,.steps,.trust-strip,.foot-grid{grid-template-columns:1fr}
+  .band,.features,.how,.proof,.pricing,.faq,.contact{padding:52px 0}
+  .demo{padding:52px 0}
+  .cta-card{padding:32px 24px;border-radius:18px}
+  .cta-card .cta-btn{width:100%;text-align:center}
+  .wrap{padding:0 18px}
+  .price-card{padding:24px}
+  .toast{left:16px;right:16px;transform:translateY(16px);max-width:none;text-align:center}
+  .toast.show{transform:translateY(0)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="HelloWorld 问候助手 首页">
+      <span class="brand-mark">H</span>
+      <span class="brand-name">HelloWorld</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features">功能</a>
+      <a href="#demo">演示</a>
+      <a href="#pricing">方案</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-primary btn-sm" href="#demo">立即体验</a>
+      <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#features">功能</a>
+    <a href="#demo">演示</a>
+    <a href="#pricing">方案</a>
+    <a href="#faq">FAQ</a>
+    <a href="#demo" style="color:#1d4ed8;font-weight:600">立即体验</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><i class="dot"></i>HelloWorld 问候助手</span>
+        <h1>输入一个名字，<br />送出一句问候。</h1>
+        <p>中文与英文两种表达，生成后一键复制。不用安装，不用注册，打开就能用。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#demo">立即体验</a>
+          <a class="btn btn-ghost" href="#how">看看怎么用</a>
+        </div>
+        <div class="hero-meta">
+          <span><svg class="tick" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>无需登录</span>
+          <span><svg class="tick" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>本地生成</span>
+          <span><svg class="tick" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>不保存输入</span>
+        </div>
+      </div>
+
+      <div class="preview" role="img" aria-label="问候生成器界面示意">
+        <div class="preview-top">
+          <span class="preview-title">问候生成器</span>
+          <span class="preview-dots"><i></i><i></i><i></i></span>
+        </div>
+        <div class="preview-body">
+          <span class="preview-label">称呼</span>
+          <div class="preview-input"><span>小明</span><span style="color:#b6c1d1">｜</span></div>
+          <div class="mini-chips"><span class="mini-chip on">中文</span><span class="mini-chip">English</span></div>
+          <div class="preview-result">
+            <small>生成结果</small>
+            <strong>你好，小明！</strong>
+          </div>
+          <div class="preview-foot">
+            <span class="preview-btn">生成问候</span>
+            <span class="preview-note">示意界面 · 下方可实际操作</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="band" id="benefits">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><i class="dot"></i>为什么用它</span>
+        <h2 class="h2" style="margin-top:16px">一句问候，不该先装三个软件</h2>
+        <p class="lead">同一个能力，从用户这边看是三件具体的小事：立刻能试、能挑语言、能直接拿走。</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>打开就能试</h3>
+          <p>首屏就是演示区，输入称呼即可看到结果，不必先注册、先看教程、先找按钮。</p>
+          <span class="card-tag">对应功能：免登录的即时生成</span>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 9.5h2M6 12.5h2M16 9.5h2M16 12.5h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <h3>按场景选表达</h3>
+          <p>面向中文同事说“你好，小明！”，写给英文场景的伙伴换成“Hello, 小明!”，切换一次即可。</p>
+          <span class="card-tag">对应功能：中文 / English 双语切换</span>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M15 9V6.4A2.4 2.4 0 0012.6 4H6.4A2.4 2.4 0 004 6.4v6.2a2.4 2.4 0 002.4 2.4H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h3>结果直接拿走</h3>
+          <p>点一下就复制到剪贴板，粘贴进聊天窗口或邮件即可，不用手动重敲一遍字。</p>
+          <span class="card-tag">对应功能：复制成功提示 + 失败时的手动办法</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><i class="dot"></i>功能</span>
+        <h2 class="h2" style="margin-top:16px">产品有什么，用户得到什么</h2>
+        <p class="lead">左边是页面上的能力，右边是它替你省下的那一步。功能讲能力，优势讲方便。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="num">01</span>
+          <h3>输入称呼</h3>
+          <p>一个文本框容纳任意称呼：真名、昵称、英文名都行，回车也能直接生成。</p>
+          <div class="map-row"><span class="l">输入“小明”</span><span class="arrow">→</span><span class="r">问候有了具体对象</span></div>
+        </article>
+        <article class="feature">
+          <span class="num">02</span>
+          <h3>双语切换</h3>
+          <p>同一个称呼，中文与英文两套句式；切换后已生成的结果会一起更新。</p>
+          <div class="map-row"><span class="l">切换语言</span><span class="arrow">→</span><span class="r">按交流场景选表达</span></div>
+        </article>
+        <article class="feature">
+          <span class="num">03</span>
+          <h3>一键复制</h3>
+          <p>复制成功才显示“已复制”；浏览器不允许时，页面给出可执行的手动办法。</p>
+          <div class="map-row"><span class="l">复制结果</span><span class="arrow">→</span><span class="r">不用重新手打一遍</span></div>
+        </article>
+        <article class="feature">
+          <span class="num">04</span>
+          <h3>手机可用</h3>
+          <p>375 像素宽度下不横向滚动：桌面三列、手机单列，按钮不挤在同一行。</p>
+        </article>
+        <article class="feature">
+          <span class="num">05</span>
+          <h3>键盘友好</h3>
+          <p>输入框内按回车即生成；Tab 依次到达语言切换、生成与复制按钮。</p>
+        </article>
+        <article class="feature">
+          <span class="num">06</span>
+          <h3>单文件交付</h3>
+          <p>样式与脚本内嵌，一个 index.html 放进仓库根目录即可部署，无构建步骤。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><i class="dot"></i>怎么用</span>
+        <h2 class="h2" style="margin-top:16px">三步，从称呼到一句问候</h2>
+        <p class="lead">没有向导、没有弹窗，所有操作都在一个卡片里完成。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>输入称呼</h3>
+          <p>在文本框写下对方的名字或昵称；留空时默认称呼“朋友”。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>选择语言</h3>
+          <p>中文或 English，决定用哪套句式表达这句问候。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>生成并复制</h3>
+          <p>点击生成看到结果，再点复制，直接粘到你要发的地方。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo -->
+  <section class="demo" id="demo">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><i class="dot"></i>先试一下</span>
+        <h2 class="h2" style="margin-top:16px">HelloWorld 问候生成器</h2>
+        <p class="lead">这里不是截图，下面的输入框和按钮都能用。生成过程在你的浏览器里完成。</p>
+      </div>
+
+      <div class="demo-shell">
+        <div class="demo-head">
+          <div class="demo-head-left">
+            <span class="brand-mark" style="width:26px;height:26px;border-radius:8px;font-size:13px">H</span>
+            HelloWorld · 问候生成器
+          </div>
+          <span class="live"><i></i>可交互演示</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-form">
+            <label class="field-label" for="namInput">称呼</label>
+            <div class="field-row">
+              <input class="name-input" id="namInput" type="text" placeholder="例如：小明" maxlength="24" autocomplete="off" />
+            </div>
+            <div class="field-row" style="margin-top:14px">
+              <div class="seg" role="group" aria-label="问候语言">
+                <button class="seg-btn is-on" data-lang="zh" aria-pressed="true" type="button">中文</button>
+                <button class="seg-btn" data-lang="en" aria-pressed="false" type="button">English</button>
+              </div>
+            </div>
+            <button class="gen-btn" id="genBtn" type="button">生成问候</button>
+            <p class="form-hint">按回车也可以生成；输入只在内存中使用，不会上传。</p>
+          </div>
+
+          <div class="result-zone">
+            <h3>生成结果</h3>
+            <div class="result-box is-empty" id="resultBox" aria-live="polite">输入称呼后点击“生成问候”</div>
+            <div class="result-actions">
+              <button class="copy-btn" id="copyBtn" type="button" disabled>复制结果</button>
+            </div>
+            <p class="copy-hint" id="copyHint">复制后可粘贴到聊天或邮件中。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item">
+          <div class="k"><svg class="tick" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>本地生成</div>
+          <div class="v">问候由页面内的脚本拼出，不请求任何服务器接口。</div>
+        </div>
+        <div class="trust-item">
+          <div class="k"><svg class="tick" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>不保存输入</div>
+          <div class="v">刷新页面即清空，没有账号、没有埋点、没有历史记录。</div>
+        </div>
+        <div class="trust-item">
+          <div class="k"><svg class="tick" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>无需安装</div>
+          <div class="v">打开网页就能用，桌面与手机同一份页面。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust / testimonials -->
+  <section class="proof" id="proof">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><i class="dot"></i>可信依据</span>
+        <h2 class="h2" style="margin-top:16px">没有证据的区块，就留白</h2>
+        <p class="lead">模板里的用户评价和客户 Logo 很漂亮，但那是别人的事实。这个页面只写能核对的内容。</p>
+      </div>
+      <div class="proof-grid">
+        <div class="empty-card">
+          <span class="label">User stories · 暂无</span>
+          <h3>还没有真实用户评价</h3>
+          <p>页面刚上线，尚未收集到获得授权的真实反馈，因此这里不放置示例证言，也不编造使用人数。等有了第一位愿意署名的用户，再补上这一块。</p>
+        </div>
+        <div class="proof-card">
+          <h3 style="font-size:16px">可以核对的使用说明</h3>
+          <ul class="proof-list">
+            <li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>问候固定为“你好，{称呼}！”与“Hello, {称呼}!”，不调用模型、不做二次创作。</span></li>
+            <li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>复制依赖浏览器剪贴板权限；被拒绝时页面提示手动选中复制。</span></li>
+            <li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>本页是课堂实训作品，不是商业产品，也未接入支付与账号体系。</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap">
+      <div class="cta-card">
+        <div>
+          <h2>试一试：给自己生成一句问候</h2>
+          <p>输入你的名字，选一种语言，看看结果是不是你想要的那句话。</p>
+        </div>
+        <a class="cta-btn" href="#demo">现在试试</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><i class="dot"></i>方案</span>
+        <h2 class="h2" style="margin-top:16px">现在免费，进阶还在规划</h2>
+        <p class="lead">教学演示不售卖任何东西。下面两张卡片说明“现在有什么”和“以后可能有什么”。</p>
+      </div>
+      <div class="price-grid">
+        <div class="price-card highlight">
+          <div class="price-top">
+            <span class="price-name">基础体验</span>
+            <span class="badge">当前可用</span>
+          </div>
+          <div class="price-num">¥0<small>无需付费</small></div>
+          <p class="price-desc">全部现有能力，打开页面即可使用。</p>
+          <ul class="price-list">
+            <li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>输入任意称呼</li>
+            <li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>中文 / English 双语问候</li>
+            <li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>一键复制结果</li>
+            <li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>免登录、无使用次数限制</li>
+          </ul>
+          <div class="price-act"><a class="btn btn-primary" href="#demo" style="width:100%">立即体验</a></div>
+        </div>
+        <div class="price-card">
+          <div class="price-top">
+            <span class="price-name">进阶功能</span>
+            <span class="badge soon">规划中</span>
+          </div>
+          <div class="price-num" style="color:#94a3b8">未开放</div>
+          <p class="price-desc">以下为设想，尚未实现，也不接受购买。</p>
+          <ul class="price-list">
+            <li class="off"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 5v10M5 10h10" stroke="currentColor" stroke-width="2"/></svg>更多场景句式（节日、道歉、感谢）</li>
+            <li class="off"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 5v10M5 10h10" stroke="currentColor" stroke-width="2"/></svg>自定义语气与长度</li>
+            <li class="off"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 5v10M5 10h10" stroke="currentColor" stroke-width="2"/></svg>批量生成与导出</li>
+          </ul>
+          <div class="price-act"><button class="btn btn-ghost" style="width:100%" disabled>尚未开放</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div class="section-head" style="margin:0">
+        <span class="eyebrow"><i class="dot"></i>FAQ</span>
+        <h2 class="h2" style="margin-top:16px">还有哪些疑问</h2>
+        <p class="lead">关于安装、手机、隐私和二次修改，答案都在这里。</p>
+      </div>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">需要安装或注册吗？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>都不需要。整个页面是<b>一个 index.html</b>，样式与脚本都写在文件里，用浏览器打开就能用；部署后同样没有账号体系，也没有登录入口。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">手机上能用吗？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>可以。页面按<b>375 像素</b>起的宽度做了适配：桌面三列卡片，手机自动变成单列，长标题与长结果会换行，不会出现横向滚动条。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">我输入的称呼会被保存吗？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>不会。称呼只存在于当前页面的内存中，拼出问候后也不会写入本地存储或发往服务器；刷新或关闭页面即消失。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">可以换成自己的品牌和文案吗？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>可以。标题、说明、方案卡片都是这个文件里的普通文字，替换即可；配色集中在样式表顶部的变量中，改一处就能统一换主色。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">为什么没有用户评价和客户 Logo？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>因为没有真实素材。页面刚上线，未收集到<b>获得授权的证言</b>，也不存在真实客户，所以这一块保留为空白说明，而不是照抄模板里的背书。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">复制按钮没反应怎么办？<span class="faq-icon">+</span></button>
+          <div class="faq-a"><p>多见于浏览器禁止剪贴板写入（例如非 HTTPS 环境）。页面会提示手动办法：<b>选中结果文字</b>，按 Ctrl+C（手机长按复制）即可。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><i class="dot"></i>联系</span>
+        <h2 class="h2" style="margin-top:16px">有问题，回到课堂说</h2>
+        <p class="lead">这是课堂实训项目，没有客服邮箱与工单系统，反馈走课程渠道。</p>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>课堂反馈</h3>
+          <p>页面上的任何问题——标题被截断、按钮点了没反应、复制失败——都可以在课上直接说明，或在下一次提交作业时附上截图。</p>
+          <button class="btn btn-ghost btn-sm" id="tplBtn" type="button">复制反馈模板</button>
+        </div>
+        <div class="contact-card">
+          <h3>提交问题时带上三样东西</h3>
+          <p>① 截图（最好含手机与桌面各一张）；② 你做了什么操作；③ 你期望看到什么结果。三样齐了，修改一轮就能对。</p>
+          <p style="margin-top:10px;color:#93a3b8;font-size:12.5px">本页不收集联系信息，也没有表单提交。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#top"><span class="brand-mark">H</span><span class="brand-name">HelloWorld</span></a>
+        <p>一个用来练习“从一句话到上线”的问候助手：单文件、免登录、输入不留存。</p>
+      </div>
+      <div>
+        <h4>页面</h4>
+        <ul>
+          <li><a href="#features">功能</a></li>
+          <li><a href="#demo">演示</a></li>
+          <li><a href="#pricing">方案</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>说明</h4>
+        <details>
+          <summary>隐私说明</summary>
+          <p>页面不设置 Cookie、不接入统计、不向任何服务器发送你输入的称呼。所有计算在浏览器内完成。</p>
+        </details>
+        <details>
+          <summary>使用条款</summary>
+          <p>本页为教学演示作品，按“现状”提供，不对生成结果的适用性作保证；可自由用于学习与课堂展示。</p>
+        </details>
+        <details>
+          <summary>技术说明</summary>
+          <p>单个 HTML 文件，原生 CSS 与 JavaScript，无外部依赖、无构建步骤；部署时框架选 Other、根目录直接输出。</p>
+        </details>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 HelloWorld 问候助手 · 课堂实训作品</span>
+      <span>单文件页面 · 输入不保存 · 非商业产品</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 生成 ---------- */
+  var lang = "zh";
+  var nameInput = document.getElementById("namInput");
+  var resultBox = document.getElementById("resultBox");
+  var copyBtn = document.getElementById("copyBtn");
+  var copyHint = document.getElementById("copyHint");
+  var genBtn = document.getElementById("genBtn");
+  var segBtns = document.querySelectorAll(".seg-btn");
+  var lastResult = "";
+
+  function buildGreeting(name) {
+    var n = (name || "").trim();
+    if (!n) n = lang === "zh" ? "朋友" : "friend";
+    return lang === "zh" ? "你好，" + n + "！" : "Hello, " + n + "!";
+  }
+
+  function render() {
+    lastResult = buildGreeting(nameInput.value);
+    resultBox.textContent = lastResult;
+    resultBox.classList.remove("is-empty");
+    copyBtn.disabled = false;
+    copyHint.classList.remove("warn");
+    copyHint.textContent = "复制后可粘贴到聊天或邮件中。";
+  }
+
+  function setLang(next) {
+    lang = next;
+    segBtns.forEach(function (b) {
+      var on = b.getAttribute("data-lang") === next;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (lastResult) render();
+  }
+
+  segBtns.forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+  });
+
+  genBtn.addEventListener("click", render);
+  nameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); render(); }
+  });
+
+  /* ---------- 复制 ---------- */
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1800);
+  }
+
+  function manualCopyHint() {
+    copyHint.classList.add("warn");
+    copyHint.textContent = "浏览器未允许自动复制：请选中结果文字后按 Ctrl+C（手机长按复制）。";
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function afterCopy(ok) {
+    if (ok) {
+      copyBtn.textContent = "已复制";
+      copyHint.classList.remove("warn");
+      copyHint.textContent = "已复制到剪贴板，可直接粘贴。";
+      showToast("已复制：" + lastResult);
+      setTimeout(function () { copyBtn.textContent = "复制结果"; }, 1600);
+    } else {
+      copyBtn.textContent = "复制失败";
+      manualCopyHint();
+      setTimeout(function () { copyBtn.textContent = "复制结果"; }, 1600);
+      try {
+        var r = document.createRange();
+        r.selectNodeContents(resultBox);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  copyBtn.addEventListener("click", function () {
+    if (!lastResult) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastResult).then(function () {
+        afterCopy(true);
+      }).catch(function () {
+        afterCopy(legacyCopy(lastResult));
+      });
+    } else {
+      afterCopy(legacyCopy(lastResult));
+    }
+  });
+
+  /* ---------- FAQ 手风琴 ---------- */
+  var items = document.querySelectorAll(".faq-item");
+  items.forEach(function (item) {
+    var q = item.querySelector(".faq-q");
+    var a = item.querySelector(".faq-a");
+    q.addEventListener("click", function () {
+      var isOpen = item.classList.contains("open");
+      items.forEach(function (other) {
+        other.classList.remove("open");
+        other.querySelector(".faq-a").style.maxHeight = "0px";
+        other.querySelector(".faq-q").setAttribute("aria-expanded", "false");
+      });
+      if (!isOpen) {
+        item.classList.add("open");
+        a.style.maxHeight = a.scrollHeight + "px";
+        q.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  /* ---------- 移动端菜单 ---------- */
+  var menuBtn = document.getElementById("menuBtn");
+  var mobileMenu = document.getElementById("mobileMenu");
+  function closeMenu() {
+    mobileMenu.style.display = "none";
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "打开菜单");
+  }
+  menuBtn.addEventListener("click", function () {
+    var open = mobileMenu.style.display === "block";
+    if (open) { closeMenu(); }
+    else {
+      mobileMenu.style.display = "block";
+      menuBtn.setAttribute("aria-expanded", "true");
+      menuBtn.setAttribute("aria-label", "关闭菜单");
+    }
+  });
+  mobileMenu.querySelectorAll("a").forEach(function (link) {
+    link.addEventListener("click", closeMenu);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+  window.addEventListener("resize", function () { if (window.innerWidth > 860) closeMenu(); });
+
+  /* ---------- 导航高亮 ---------- */
+  var navLinks = document.querySelectorAll(".nav-links a");
+  var sections = ["features", "demo", "pricing", "faq"].map(function (id) {
+    return document.getElementById(id);
+  });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (l) {
+            l.classList.toggle("is-active", l.getAttribute("href") === "#" + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+    sections.forEach(function (s) { if (s) io.observe(s); });
+  }
+
+  /* ---------- 反馈模板 ---------- */
+  document.getElementById("tplBtn").addEventListener("click", function () {
+    var tpl = "问题描述：\n操作步骤：\n期望结果：\n截图：手机 1 张 / 桌面 1 张";
+    var done = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(tpl).then(function () { showToast("反馈模板已复制"); })
+        .catch(function () { showToast(legacyCopy(tpl) ? "反馈模板已复制" : "复制失败，请手动抄写模板"); });
+    } else {
+      done = legacyCopy(tpl);
+      showToast(done ? "反馈模板已复制" : "复制失败，请手动抄写模板");
+    }
+  });
+})();
+</script>
+</body>
+</html>
